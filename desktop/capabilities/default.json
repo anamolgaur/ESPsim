@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The single ESPSIM window may use core events (to stream compiler output) and the app's own compiler commands.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

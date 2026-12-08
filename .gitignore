@@ -1,0 +1,6 @@
+# built by build.py (Vercel builds it on every push)
+dist/
+# Windows app build output and the bundled compiler
+desktop/target/
+vendor/
+out/

@@ -384,6 +384,7 @@ function finishWire(pin) {
   let color = S.wireColor || wireColorFor(a) || wireColorFor(b);
   if (!color) color = WIRE_COLORS[S.proj.wires.length % 6];
   S.proj.wires.push({ id: uid(), a, b, color, via: S.wiring.via });
+  document.body.classList.add('hint-done'); store.set('hintDone', 1);   // first wire: the hint has done its job
   cancelWire(); renderWires(); refreshNets(); touch();
 }
 function cancelWire() { S.wiring = null; $('#gOver').innerHTML = ''; setBanner(''); }
@@ -1641,7 +1642,7 @@ function openProjects(view) {
         <div role="listbox" aria-label="Projects">${list.map(t => `<button class="lib-row" role="option" data-pick="${t.id}" aria-selected="${t.id === tplSel}"><b>${esc(t.title)}</b><small>${esc(t.board ? PARTS[t.board].name : 'No microcontroller')}</small><em class="lv-${lv(t).toLowerCase()}">${lv(t)}</em></button>`).join('') || '<p class="note" style="padding:14px">Nothing matches that search.</p>'}</div>
         <div class="lib-foot">Every circuit and sketch here was written for ESPSIM.</div></div>
       <div class="lib-detail">${T ? `${tplPreview(tplProject(T))}<h3>${esc(T.title)}</h3><p class="desc">${esc(T.desc)}</p>
-        <dl><dt>Board</dt><dd>${esc(T.board ? PARTS[T.board].name : 'None, circuit only')}</dd><dt>Level</dt><dd>${lv(T)}${difficultyOf(T).features.length ? ' · uses ' + esc(difficultyOf(T).features.join(', ')) : ''}</dd><dt>Topic</dt><dd>${esc(T.cat)}</dd><dt>Guide</dt><dd>${steps} steps</dd></dl>
+        <dl><dt>Board</dt><dd>${esc(T.board ? PARTS[T.board].name : 'None, circuit only')}</dd><dt>Level</dt><dd>${lv(T)}${difficultyOf(T).features.length ? '. Uses ' + esc(difficultyOf(T).features.join(', ')) : ''}</dd><dt>Topic</dt><dd>${esc(T.cat)}</dd><dt>Guide</dt><dd>${steps} steps</dd></dl>
         <div class="row"><button class="btn pri" data-tpl="${T.id}">Open project</button><button class="btn" data-tut="${T.id}">Build it step by step</button></div>
         <p class="note" style="margin-top:14px">The step-by-step guide starts from an empty bench and walks you through placing each part, every wire and the code, checking each step as you go.</p>` : ''}</div>`;
     $('#tplQ').oninput = e => { tplSearch = e.target.value.toLowerCase(); const pos = e.target.selectionStart; openProjects('tpl'); const q = $('#tplQ'); q.focus(); q.setSelectionRange(pos, pos); };
@@ -1790,7 +1791,7 @@ function renderLearn() {
       <button class="btn sm" id="cOutline" aria-expanded="${outlineOpen}">${outlineOpen ? 'Hide lessons' : 'All lessons'}</button></div>
     <div class="c-prog" title="${nDone} of ${steps.length} lessons done"><span style="width:${(nDone / steps.length * 100).toFixed(1)}%"></span></div>
     ${outline}
-    <article class="c-lesson"><div class="c-kick">${esc(st.part)} · ${courseIdx + 1} of ${steps.length}</div><h4>${esc(st.title)}</h4>${body}</article>
+    <article class="c-lesson"><div class="c-kick">Lesson ${courseIdx + 1} of ${steps.length}, ${esc(st.part.toLowerCase())}</div><h4>${esc(st.title)}</h4>${body}</article>
     <div class="c-nav"><button class="btn" id="cPrev"${courseIdx ? '' : ' disabled'}>Back</button>
       ${st.tpl ? `<button class="btn" id="cGuide" title="Build this circuit yourself, one part and one wire at a time">Build it yourself</button>` : ''}
       <button class="btn pri" id="cNext">${courseIdx < steps.length - 1 ? 'Next' : 'Finish'}</button></div>
@@ -1812,7 +1813,7 @@ function renderLearn() {
   $('#toPractice').onclick = () => { learnView = 'practice'; renderLearn(); };
 }
 function renderPractice(L) {
-  let h = `<button class="linkbtn" id="toCourse">← Back to the course</button>
+  let h = `<button class="linkbtn" id="toCourse">Back to the course</button>
     <div class="sect">Step-by-step guides</div><p class="desc">Build any of the ${TEMPLATES.length} projects from an empty bench, one part and one wire at a time.</p>
     <select id="tutPick" aria-label="Choose a project to build" style="width:100%">${TEMPLATE_CATS.map(c => `<optgroup label="${esc(c)}">${TEMPLATES.filter(t => t.cat === c).map(t => `<option value="${t.id}">${esc(t.title)}</option>`).join('')}</optgroup>`).join('')}</select>
     <div class="row"><button class="btn sm pri" id="tutGo">Start the guide</button></div>`;
@@ -1903,7 +1904,10 @@ function init() {
   let tab = 'code'; try { tab = localStorage.getItem('espsim.tab') || 'code'; } catch (e) { }
   showTab(tab);
   if (!S.storageOK) $('#saved').textContent = 'Storage unavailable here: use Export → Project file to keep work';
-  addEventListener('resize', () => { if (S.viewMode === 'sch') renderSchematic(); });
+  addEventListener('resize', () => { if (S.viewMode === 'sch') renderSchematic(); else { clearTimeout(S.fitT); S.fitT = setTimeout(fitView, 150); } });
+  // The how-to hint goes away after the first wire or a minute on the bench.
+  if (store.get('hintDone')) document.body.classList.add('hint-done');
+  else setTimeout(() => { document.body.classList.add('hint-done'); store.set('hintDone', 1); }, 60000);
 }
 init();
 // Handle for debugging from the browser console.

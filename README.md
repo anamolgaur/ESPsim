@@ -2,7 +2,7 @@
 
 A circuit and microcontroller simulator that runs in the browser. Put an ESP32, Arduino, Raspberry Pi Pico or STM32 on a breadboard, wire up parts, write the code and press Run. Nothing to install, and nothing leaves your computer.
 
-**Try it:** =
+**Try it:** [your-site.vercel.app](https://your-site.vercel.app)
 **Windows app:** see [Releases](../../releases)
 
 ## What you can do

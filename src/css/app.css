@@ -412,3 +412,20 @@ body.learning #main{--rw:500px}
 .linkbtn{background:none;border:0;padding:0;color:var(--faint);font-size:12.5px;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .linkbtn:hover{color:var(--ink)}
 #binList button.cat .count{padding-right:6px}
+/* ---- 1.0.1 polish ---- */
+/* level tags: plain small text, colour only as a small marker */
+.lib-row em{font:12px var(--ui);font-style:normal;color:var(--faint);display:flex;align-items:center;gap:6px;grid-row:1 / span 2;align-self:center}
+.lib-row em::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.9}
+.lib-row em.lv-easy::before{background:#3ecf7a}.lib-row em.lv-medium::before{background:#e6b84a}.lib-row em.lv-hard::before{background:#ff6b6b}
+em.lv-easy,em.lv-medium,em.lv-hard{color:var(--faint)}
+.lib-row{padding:8px 14px}
+/* level filter: one segmented control like Topic / Board */
+.lvls{gap:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.lvls button{border:0;border-radius:0;padding:5px 0}
+.lvls button+button{border-left:1px solid var(--rule)}
+.lvls button[aria-pressed=true]{background:var(--accent-soft);color:var(--ink)}
+.lvls .lv-easy[aria-pressed=true],.lvls .lv-medium[aria-pressed=true],.lvls .lv-hard[aria-pressed=true]{color:var(--ink)}
+/* bench hint: bottom-left, and hidden while running or once the bench has been used */
+#hint{top:auto;bottom:14px;left:14px;right:auto;text-align:left}
+body.running #hint,body.hint-done #hint{display:none}
+#hint{bottom:72px}

@@ -615,6 +615,8 @@ function miniSvg(type, w = 44, h = 34) {
   const [bx, by, bw, bh] = def.box(p), pad = 4;
   return `<svg viewBox="${bx - pad} ${by - pad} ${bw + pad * 2} ${bh + pad * 2}" width="${w}" height="${h}" aria-hidden="true">${def.svg(p)}</svg>`;
 }
+const HUES = ['#5aa9ff', '#3ecf7a', '#f2b84b', '#ff7a6b', '#b48cff', '#2dd4bf', '#ff8fc7', '#9bd65a', '#ffa45c', '#7fb2ff'];
+function hueOf(name) { let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return HUES[h % HUES.length]; }
 function binFolded() { return new Set(store.get('binFolded') || []); }
 function renderBin() {
   const q = $('#binSearch').value.trim().toLowerCase();
@@ -625,7 +627,7 @@ function renderBin() {
     // Headings fold: a folded category shows only its heading. Searching
     // opens every category so matches are never hidden. Saved per browser.
     const shut = !q && binFolded().has(cat);
-    html += `<button class="cat" data-fold="${esc(cat)}" aria-expanded="${!shut}"><i aria-hidden="true">${shut ? '▸' : '▾'}</i>${cat}<span class="count">${items.length}</span></button>`;
+    html += `<button class="cat" data-fold="${esc(cat)}" aria-expanded="${!shut}"><i aria-hidden="true">${shut ? '▸' : '▾'}</i><b class="dot" style="background:${hueOf(cat)}"></b>${cat}<span class="count">${items.length}</span></button>`;
     if (!shut) for (const t of items) html += `<div class="item" draggable="true" data-type="${t}" tabindex="0" role="button" aria-label="Add ${esc(PARTS[t].name)}" title="${esc(PARTS[t].desc || '')}">${miniSvg(t)}<div><b>${esc(PARTS[t].name)}</b><span>${esc(PARTS[t].desc || '')}</span></div></div>`;
   }
   $('#binList').innerHTML = html || '<p class="note" style="padding:10px">No parts match.</p>';
@@ -1637,7 +1639,7 @@ function openProjects(view) {
     const T = TEMPLATES.find(t => t.id === tplSel);
     const steps = T ? tutorialFor(T).steps.length : 0;
     const lv = t => difficultyOf(t).level;
-    B.innerHTML = `<nav class="lib-cats" aria-label="Categories"><div class="seg" style="margin:0 2px 10px;display:flex" role="group" aria-label="Group projects by"><button data-grp="topic" aria-pressed="${!byBoard}">Topic</button><button data-grp="board" aria-pressed="${byBoard}">Board</button></div>${cats.map(c => `<button data-cat="${esc(c)}" aria-pressed="${c === tplFilter}">${esc(c)}<span>${count(c)}</span></button>`).join('')}</nav>
+    B.innerHTML = `<nav class="lib-cats" aria-label="Categories"><div class="seg" style="margin:0 2px 10px;display:flex" role="group" aria-label="Group projects by"><button data-grp="topic" aria-pressed="${!byBoard}">Topic</button><button data-grp="board" aria-pressed="${byBoard}">Board</button></div>${cats.map(c => `<button data-cat="${esc(c)}" aria-pressed="${c === tplFilter}" style="--hue:${c === 'All' ? 'var(--ink)' : hueOf(c)}"><b class="dot"></b>${esc(c)}<span>${count(c)}</span></button>`).join('')}</nav>
       <div class="lib-list"><div class="lib-search"><input type="search" id="tplQ" placeholder="Search ${TEMPLATES.length} projects" aria-label="Search projects" value="${esc(tplSearch)}"><div class="lvls" role="group" aria-label="Level">${['All', ...LEVELS].map(l => `<button data-lvl="${l}" aria-pressed="${l === tplLevel}" class="lv-${l.toLowerCase()}">${l}</button>`).join('')}</div></div>
         <div role="listbox" aria-label="Projects">${list.map(t => `<button class="lib-row" role="option" data-pick="${t.id}" aria-selected="${t.id === tplSel}"><b>${esc(t.title)}</b><small>${esc(t.board ? PARTS[t.board].name : 'No microcontroller')}</small><em class="lv-${lv(t).toLowerCase()}">${lv(t)}</em></button>`).join('') || '<p class="note" style="padding:14px">Nothing matches that search.</p>'}</div>
         <div class="lib-foot">Every circuit and sketch here was written for ESPSIM.</div></div>
@@ -1786,7 +1788,7 @@ function renderLearn() {
     body = c.text.split('\n').map(p => `<p>${p}</p>`).join('') + (st.tpl ? `<p class="note">On the bench: ${esc(st.tpl.title)}. Press Run, then change things and watch what happens.</p>` : '');
   }
   const outline = outlineOpen ? `<ol class="outline">${steps.map((x, i) => `${i === 0 || steps[i - 1].part !== x.part ? `<li class="h">${esc(x.part)}</li>` : ''}<li><button data-go="${i}" aria-current="${i === courseIdx}"><i>${done[key(x.k)] ? '✓' : ''}</i>${esc(x.title)}</button></li>`).join('')}</ol>` : '';
-  L.innerHTML = `<div class="course">
+  L.innerHTML = `<div class="course" style="--hue:${hueOf(courseFam + 'x')}">
     <div class="c-top"><select id="cFam" aria-label="Board">${FAMILIES.filter(f => f.main).map(f => `<option value="${f.id}"${f.id === courseFam ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select>
       <button class="btn sm" id="cOutline" aria-expanded="${outlineOpen}">${outlineOpen ? 'Hide lessons' : 'All lessons'}</button></div>
     <div class="c-prog" title="${nDone} of ${steps.length} lessons done"><span style="width:${(nDone / steps.length * 100).toFixed(1)}%"></span></div>

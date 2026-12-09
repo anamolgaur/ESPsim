@@ -99,6 +99,7 @@ def build() -> pathlib.Path:
 {read('js/parts7.js')}
 {read('js/parts8.js')}
 {read('js/parts9.js')}
+{read('js/art2.js')}
 {read('js/micropython.js')}
 {read('js/micropython-rt.js')}
 </script>

@@ -74,10 +74,40 @@ function refreshNets() {
   // Flat list of every pin for hit-testing.
   S.pins = [];
   for (const [k, info] of S.NL.pinInfo) S.pins.push({ k, part: info.part, pin: info.pin, x: info.x, y: info.y });
+  markCoveredHoles();
+}
+/* A microcontroller board sitting on a breadboard hides the holes under its
+ * body, as on a real bench: you can't push a jumper into a hole that is under
+ * the PCB. This marks those holes as covered so nearestPin() skips them.
+ * The holes the board's own header pins sit in stay usable (they are part
+ * of the connection), and so do holes just outside the board's outline. */
+function markCoveredHoles() {
+  // World-space outline of each board, from its box() turned by its rotation.
+  const outlines = [];
+  for (const p of S.proj.parts) {
+    const def = PARTS[p.type];
+    if (!def || def.cat !== 'Boards') continue;
+    const [bx, by, bw, bh] = def.box(p);
+    const a = (p.rot || 0) * Math.PI / 2, c = Math.round(Math.cos(a)), sn = Math.round(Math.sin(a));
+    const xs = [], ys = [];
+    for (const [cx, cy] of [[bx, by], [bx + bw, by], [bx, by + bh], [bx + bw, by + bh]]) {
+      xs.push(p.x + cx * c - cy * sn); ys.push(p.y + cx * sn + cy * c);
+    }
+    outlines.push({ id: p.id, x0: Math.min(...xs) + 1, x1: Math.max(...xs) - 1, y0: Math.min(...ys) + 1, y1: Math.max(...ys) - 1 });
+  }
+  // Positions of every board pin, so the hole right under a pin stays open.
+  const boardPins = new Set(S.pins.filter(q => PARTS[q.part.type].cat === 'Boards').map(q => Math.round(q.x) + ',' + Math.round(q.y)));
+  for (const q of S.pins) {
+    q.covered = false;
+    if (!q.pin.hole || !outlines.length) continue;
+    if (boardPins.has(Math.round(q.x) + ',' + Math.round(q.y))) continue;
+    q.covered = outlines.some(o => q.x > o.x0 && q.x < o.x1 && q.y > o.y0 && q.y < o.y1);
+  }
 }
 function nearestPin(x, y, r = 5, preferPart = true) {
   let best = null, bd = r * r;
   for (const p of S.pins) {
+    if (p.covered) continue; // hidden under a board, can't be wired
     const d = (p.x - x) ** 2 + (p.y - y) ** 2;
     // A part's own leg beats the breadboard hole under it.
     const adj = preferPart && p.pin.hole ? d + 2 : d;
